@@ -39,9 +39,10 @@ Os dados ficam no arquivo indicado por `LIGA_DB` (padrão: `liga.db`).
 - `/liga_criar nome` cria uma liga. Quem cria vira o organizador.
 - `/liga_entrar nome invocador` entra em uma liga.
 - `/liga_adicionar liga invocador` adiciona um jogador sem Discord (só o organizador).
+- `/agendar liga rodada jogador_a jogador_b` agenda uma partida (só o organizador).
 - `/resultado liga rodada jogador_a jogador_b vencedor` registra um resultado (só o organizador).
 - `/classificacao liga` mostra a classificação.
-- `/rodada liga rodada` lista as partidas de uma rodada.
+- `/rodada liga rodada` mostra as partidas jogadas (✅) e as que faltam (⏳).
 
 ## Testes
 

@@ -120,3 +120,56 @@ def test_nao_organizador_nao_adiciona_convidado(conn, liga):
     league_id, _, _ = liga
     with pytest.raises(LigaError):
         add_guest(conn, league_id, 555, "Convidado")
+
+
+def test_agendar_e_listar_pendentes(conn, liga):
+    from liga.service import pending_fixtures, schedule_match
+
+    league_id, a, b = liga
+    schedule_match(conn, league_id, ORGANIZADOR, 1, a, b)
+    assert pending_fixtures(conn, league_id, 1) == [(a, b)]
+
+
+def test_partida_jogada_sai_das_pendentes(conn, liga):
+    from liga.service import pending_fixtures, schedule_match
+
+    league_id, a, b = liga
+    schedule_match(conn, league_id, ORGANIZADOR, 1, a, b)
+    record_result(conn, league_id, ORGANIZADOR, 1, b, a, a)
+    assert pending_fixtures(conn, league_id, 1) == []
+
+
+def test_nao_organizador_nao_agenda(conn, liga):
+    from liga.service import schedule_match
+
+    league_id, a, b = liga
+    with pytest.raises(LigaError):
+        schedule_match(conn, league_id, 555, 1, a, b)
+
+
+def test_agendar_contra_si_mesmo_ou_fora_da_liga_e_recusado(conn, liga):
+    from liga.service import schedule_match
+
+    league_id, a, _ = liga
+    with pytest.raises(LigaError):
+        schedule_match(conn, league_id, ORGANIZADOR, 1, a, a)
+    with pytest.raises(LigaError):
+        schedule_match(conn, league_id, ORGANIZADOR, 1, a, 999)
+
+
+def test_mesma_dupla_agendada_duas_vezes_e_recusada(conn, liga):
+    from liga.service import schedule_match
+
+    league_id, a, b = liga
+    schedule_match(conn, league_id, ORGANIZADOR, 1, a, b)
+    with pytest.raises(LigaError):
+        schedule_match(conn, league_id, ORGANIZADOR, 2, b, a)
+
+
+def test_dupla_que_ja_jogou_nao_pode_ser_agendada_de_novo(conn, liga):
+    from liga.service import schedule_match
+
+    league_id, a, b = liga
+    record_result(conn, league_id, ORGANIZADOR, 1, a, b, a)
+    with pytest.raises(LigaError):
+        schedule_match(conn, league_id, ORGANIZADOR, 2, a, b)
